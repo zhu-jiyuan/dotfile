@@ -7,6 +7,18 @@ const osc = (code: string) => `\u001b]${code}\u0007`
 export const PAPER_ON = osc('11;#f4f2ec') + osc('10;#2f2c28') + osc('12;#2f4f9f')
 export const PAPER_OFF = osc('111') + osc('110') + osc('112')
 
+// The look never reaches the terminal UI, which draws in its own /config theme: dark by default,
+// dark chrome and pale text on cream paper. The paper is light only, so the theme follows it. The
+// UI reads its theme once at launch, so the switch shows from the next session on. Left light on
+// exit: putting it back would flip any other open session to dark.
+const LIGHT_TWIN: Record<string, string> = { auto: 'light', dark: 'light', 'dark-daltonized': 'light-daltonized', 'dark-ansi': 'light-ansi' }
+
+export async function lightTerminalTheme($: EngineInterface): Promise<void> {
+  const row = (await $.config.list()).find(one => one.key === 'theme')
+  const twin = typeof row?.value === 'string' ? LIGHT_TWIN[row.value] : undefined
+  if (twin && !row?.isLocked) await $.config.set({ key: 'theme', value: twin })
+}
+
 export async function paintTerminal($: EngineInterface, sequence: string): Promise<void> {
   await $.process.run(['/bin/sh', '-c', 'printf %s "$1" > /dev/tty', 'sh', sequence], { timeoutMs: 2000 })
 }

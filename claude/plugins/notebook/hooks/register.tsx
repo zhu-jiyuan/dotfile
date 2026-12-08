@@ -7,7 +7,7 @@ import type { Critter } from './critters'
 import { AVATAR_PNG, MASCOT_PNG } from './images'
 import { COLOR_PROBLEMS, LOOK, PAPER, SCENE_ID } from './look'
 import { TASK_TOOLS, TOOL_KIND, taskChange } from './tasks'
-import { LINES_OFF, PAPER_OFF, PAPER_ON, paintTerminal, ruledLines, terminalTraits } from './terminal-paper'
+import { LINES_OFF, PAPER_OFF, PAPER_ON, lightTerminalTheme, paintTerminal, ruledLines, terminalTraits } from './terminal-paper'
 
 const PANE = 'notebook-page'
 const PANE_OPTIONS = { id: PANE, title: 'this page', backgroundColor: '#f6f4ee' }
@@ -135,6 +135,7 @@ export const register: Register = on => {
     const set = await $.theme.set(LOOK)
     const inApp = (await $.session.surfaces()).some(isApp)
     if (!set.isDrawn && inApp) $.ui.status(set.reason)
+    await lightTerminalTheme($).catch(() => undefined)
     const traits = await terminalTraits($).catch(() => ({ pictures: false, ownPaper: false }))
     pictures = traits.pictures
     ownPaper = traits.ownPaper
